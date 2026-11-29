@@ -17,6 +17,7 @@ public abstract class BaseTest {
         return DriverManager.getDriver();
     }
 
+
     @BeforeMethod(alwaysRun = true)
     public void setUp() {
         DriverManager.start();
