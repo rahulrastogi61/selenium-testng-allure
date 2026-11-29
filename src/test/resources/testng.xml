@@ -1,0 +1,20 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Full regression: tests run in parallel, one browser per thread (see DriverManager). -->
+<suite name="SauceDemo Regression" verbose="1" parallel="methods" thread-count="3" data-provider-thread-count="3">
+    <listeners>
+        <listener class-name="io.qameta.allure.testng.AllureTestNg"/>
+        <listener class-name="com.example.listeners.TestListener"/>
+        <listener class-name="com.example.listeners.RetryTransformer"/>
+        <listener class-name="com.example.reporting.EnvironmentWriter"/>
+    </listeners>
+    <test name="Regression">
+        <groups>
+            <run>
+                <include name="regression"/>
+            </run>
+        </groups>
+        <packages>
+            <package name="com.example.tests"/>
+        </packages>
+    </test>
+</suite>

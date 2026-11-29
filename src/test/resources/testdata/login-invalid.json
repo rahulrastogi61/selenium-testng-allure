@@ -1,0 +1,10 @@
+[
+  { "description": "locked out user", "username": "locked_out_user", "password": "secret_sauce",
+    "expectedError": "Sorry, this user has been locked out." },
+  { "description": "wrong password", "username": "standard_user", "password": "wrong_password",
+    "expectedError": "Username and password do not match" },
+  { "description": "empty credentials", "username": "", "password": "",
+    "expectedError": "Username is required" },
+  { "description": "missing password", "username": "standard_user", "password": "",
+    "expectedError": "Password is required" }
+]

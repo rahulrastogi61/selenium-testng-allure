@@ -1,0 +1,63 @@
+name: UI Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 2 * * *"        # nightly regression
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "Suite file (testng.xml = regression, smoke.xml = smoke)"
+        default: "testng.xml"
+      env:
+        description: "Target environment (qa | staging)"
+        default: "qa"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox]     # cross-browser matrix: one job per browser
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+
+      - name: Run tests
+        # Pull requests run only the fast smoke suite; everything else runs the full regression.
+        run: >
+          mvn -B clean test
+          -Dbrowser=${{ matrix.browser }}
+          -Dheadless=true
+          -Denv=${{ inputs.env || 'qa' }}
+          -Dsuite=${{ inputs.suite || (github.event_name == 'pull_request' && 'smoke.xml' || 'testng.xml') }}
+
+      - name: Generate Allure report
+        if: always()
+        run: mvn -B allure:report
+
+      - name: Upload Allure results and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-evidence-${{ matrix.browser }}
+          path: |
+            target/allure-results
+            target/site/allure-maven-plugin
+            target/screenshots
+            target/surefire-reports
+          if-no-files-found: ignore
+
+      - name: Publish summary
+        if: always()
+        run: |
+          echo "### UI tests - ${{ matrix.browser }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Download the **test-evidence-${{ matrix.browser }}** artifact and open target/site/allure-maven-plugin/index.html (serve it over http)." >> "$GITHUB_STEP_SUMMARY"
